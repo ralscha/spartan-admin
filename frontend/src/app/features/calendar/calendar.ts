@@ -13,6 +13,7 @@ interface UserCalendar {
 }
 
 @Component({
+  host: { '(document:keydown)': 'calendarShortcut($event)' },
   selector: 'app-calendar',
   imports: [DatePipe, HlmButton, HlmInput, HlmTextarea],
   template: `
@@ -151,7 +152,7 @@ interface UserCalendar {
                 (click)="mobileSidebarOpen.set(true)"
               >
                 &#9776; Calendars</button
-              ><button hlmBtn variant="outline" size="sm" type="button" (click)="today()">
+              ><button hlmBtn variant="outline" size="sm" type="button" aria-keyshortcuts="Alt+Shift+T" title="Today (Alt+Shift+T)" (click)="today()">
                 Today</button
               ><button
                 hlmBtn
@@ -628,6 +629,13 @@ export class CalendarPage {
   moveMonth(delta: number): void {
     this.month.update((date) => new Date(date.getFullYear(), date.getMonth() + delta, 1));
   }
+  calendarShortcut(event: KeyboardEvent): void {
+    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.code !== 'KeyT') return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+    event.preventDefault();
+    this.today();
+  }
+
   today(): void {
     const now = new Date();
     this.month.set(new Date(now.getFullYear(), now.getMonth(), 1));

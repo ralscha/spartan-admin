@@ -18,6 +18,8 @@ import { Task } from '../../core/models';
     </section>
     <section class="panel data-panel">
       <div class="table-toolbar">
+        <button hlmBtn variant="outline" type="button" (click)="copyFilters()">Copy filters</button>
+        <span role="status">{{ copyStatus() }}</span>
         <div class="search-field">
           <span>⌕</span
           ><input
@@ -232,6 +234,17 @@ import { Task } from '../../core/models';
 })
 export class TasksPage {
   readonly store = inject(AdminStore);
+  readonly copyStatus = signal('');
+  async copyFilters(): Promise<void> {
+    const filters = [];
+    if (this.query().trim()) filters.push('Search: ' + this.query().trim());
+    if (this.status() !== 'all') filters.push('Status: ' + this.label(this.status()));
+    if (this.priority() !== 'all') filters.push('Priority: ' + this.priority());
+    try {
+      await navigator.clipboard.writeText(filters.join('\n') || 'All tasks');
+      this.copyStatus.set('Filters copied');
+    } catch { this.copyStatus.set('Could not copy filters'); }
+  }
   readonly query = signal('');
   readonly status = signal('all');
   readonly priority = signal('all');

@@ -1,22 +1,15 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, forwardRef, input } from '@angular/core';
 import { BrnAvatar } from '@spartan-ng/brain/avatar';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Component({
   selector: 'hlm-avatar',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: BrnAvatar, useExisting: forwardRef(() => HlmAvatar) }],
   host: {
     'data-slot': 'avatar',
     '[attr.data-size]': 'size()',
   },
-  template: `
-    @if (_image()?.canShow()) {
-      <ng-content select="[hlmAvatarImage],[brnAvatarImage]" />
-    } @else {
-      <ng-content select="[hlmAvatarFallback],[brnAvatarFallback]" />
-    }
-    <ng-content />
-  `,
+  template: '<ng-content />',
 })
 export class HlmAvatar extends BrnAvatar {
   public readonly size = input<'default' | 'sm' | 'lg'>('default');
